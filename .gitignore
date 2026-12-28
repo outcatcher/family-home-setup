@@ -1,0 +1,4 @@
+*.pyc
+.env
+.vaultpass
+*/**/secrets.yaml

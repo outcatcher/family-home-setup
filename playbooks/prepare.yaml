@@ -1,0 +1,12 @@
+---
+
+- name: Prepare User
+  hosts: home
+  become: true
+  vars:
+    ansible_ssh_user: "{{ sudo_user }}"
+    ansible_become_password: "{{ sudo_password }}"
+    new_username: "{{ ansible_user }}"
+  roles:
+    - ensure-user
+    - ensure-podman

@@ -1,0 +1,6 @@
+podman_version_name: 6.2.1
+podman_package_version: 6.2.1-2
+podman_deb_filename: "podman_{{ podman_package_version }}_amd64.deb"
+podman_package_url: "https://github.com/the-wondersmith/containers/releases/download/v{{ podman_package_version }}/{{ podman_deb_filename }}"
+podman_package_crc: "sha256:82e8818dab21c1be864ec7ab12e6575425422708366f30e1c5cf0c8a0018159f"
+podman_local_path: "/tmp/{{ podman_deb_filename }}" 

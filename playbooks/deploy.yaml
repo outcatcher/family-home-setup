@@ -1,0 +1,7 @@
+---
+- name: Setup server
+  hosts: all
+  vars:
+    ansible_ssh_private_key_file: "{{ local_ssh_private_key_file }}"
+  roles:
+    - ensure-podman 
