@@ -6,16 +6,18 @@
   failed_when: false
   changed_when: false
   register: podman_version
-- name: "Early exit: nothing to be installed"
-  ansible.builtin.meta: end_role
-  when: podman_version_name in podman_version.stdout
-- name: Download podman
-  ansible.builtin.get_url:
-    url: "{{ podman_package_url }}"
-    dest: "{{ podman_local_path }}" 
-    checksum: "{{ podman_package_crc }}"
-    timeout: 120
-    mode: '0644'
-- name: Install podman
-  ansible.builtin.apt:
-    deb: "{{ podman_local_path }}"
+
+- name: Download and Install podman
+  when: podman_version_name not in podman_version.stdout
+  block:
+  - name: Download podman
+    ansible.builtin.get_url:
+      url: "{{ podman_package_url }}"
+      dest: "{{ podman_local_path }}" 
+      checksum: "{{ podman_package_crc }}"
+      timeout: 120
+      mode: '0644'
+  - name: Install podman
+    ansible.builtin.apt:
+      deb: "{{ podman_local_path }}"
+

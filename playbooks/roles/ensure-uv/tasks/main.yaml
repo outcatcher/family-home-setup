@@ -1,0 +1,14 @@
+- name: "Download UV {{ uv_version }}"
+  ansible.builtin.get_url:
+    url: "https://github.com/astral-sh/uv/releases/download/{{ uv_version }}/uv-installer.sh"
+    checksum: "{{ uv_sh_checksum }}"
+    dest: "/tmp/uv-install.sh"
+    timeout: 360
+    mode: '0644'
+  register: downloaded
+- name: Run UV install script
+  ansible.builtin.command:
+    argv:
+      - /bin/bash
+      - "{{ downloaded.dest }}"
+  timeout: 600

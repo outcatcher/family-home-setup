@@ -1,0 +1,22 @@
+---
+- name: Install uv for user
+  ansible.builtin.pip:
+    name: uv
+    state: latest
+
+- name: Prepare podman config directory
+  ansible.builtin.file:
+    state: directory
+    path: "~/.config/containers/"
+
+- name: Config podman storage
+  ansible.builtin.copy:
+    dest: "~/.config/containers/storage.conf"
+    src: "storage.conf"
+    mode: 0644
+
+- name: Install podman compose
+  ansible.builtin.command:
+    argv:
+      - uvx
+      - podman-compose
