@@ -4,5 +4,5 @@
   vars:
     ansible_ssh_private_key_file: "{{ local_ssh_private_key_file }}"
   roles:
-    - user-config
-    - install-silly-tavern 
+    - role: infrastructure 
+      environment: "{{ global_env }}"

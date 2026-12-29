@@ -1,0 +1,8 @@
+---
+deployment_path: "$HOME/deployment"
+
+silly_tavern:
+  path: "$HOME/SillyTavern"
+  port: 8000
+
+nginx_path: "$HOME/nginx"

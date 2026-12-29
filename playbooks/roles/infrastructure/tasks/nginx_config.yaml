@@ -1,0 +1,30 @@
+---
+- name: "Create nginx directories"
+  ansible.builtin.file:
+    state: directory
+    path: "{{ nginx_path }}/{{ item }}"
+  loop:
+    - ""
+    - conf.d
+    - templates
+
+- name: Deploy base configuration
+  ansible.builtin.copy:
+    dest: "{{ nginx_path }}/nginx.conf"
+    src: "nginx/nginx.conf"
+
+
+- name: Deploy nginx/conf.d files
+  ansible.builtin.copy:
+    src: "nginx/conf.d/{{ item }}"
+    dest: "{{ nginx_path }}/conf.d/{{ item }}"
+  loop:
+    - 00-acme.conf
+    - 01-sillytavern.conf
+
+- name: Deploy nginx/templates files
+  ansible.builtin.template:
+    src: "nginx/templates/{{ item }}"
+    dest: "{{ nginx_path }}/templates/{{ item }}"
+  loop:
+    - 00-resolver.conf.template

@@ -1,0 +1,30 @@
+---
+- include_tasks: nginx_config.yaml
+
+- name: Create Directory
+  ansible.builtin.file:
+    state: directory
+    path: "{{ deployment_path }}"
+
+- name: Copy docker-compose
+  ansible.builtin.template:
+    dest: "{{ deployment_path }}/docker-compose.yml"
+    src: docker-compose.yml
+
+- name: "Stop Infra"
+  ansible.builtin.command:
+    chdir: "{{ deployment_path }}"
+    argv:
+      - podman
+      - compose
+      - down
+
+- name: "Start Infra"
+  ansible.builtin.command:
+    chdir: "{{ deployment_path }}"
+    argv:
+      - podman
+      - compose
+      - up
+      - -d
+

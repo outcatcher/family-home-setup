@@ -13,7 +13,10 @@
 
 - name: Setup user-specific packages
   hosts: home
+  environment: "{{ global_env }}"
   vars:
     ansible_ssh_private_key_file: "{{ local_ssh_private_key_file }}"
   roles:
     - ensure-uv
+    - user-config
+
