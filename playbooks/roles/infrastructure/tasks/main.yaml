@@ -6,10 +6,10 @@
     state: directory
     path: "{{ deployment_path }}"
 
-- name: Copy docker-compose
+- name: Render docker-compose template
   ansible.builtin.template:
     dest: "{{ deployment_path }}/docker-compose.yml"
-    src: docker-compose.yml
+    src: docker-compose.yml.j2
 
 - name: "Stop Infra"
   ansible.builtin.command:
