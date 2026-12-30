@@ -3,6 +3,7 @@
   ansible.builtin.file:
     state: directory
     path: "{{ nginx_path }}/{{ item }}"
+    mode: u=rwx,g=rx,o=rx
   loop:
     - ""
     - conf.d
@@ -12,12 +13,14 @@
   ansible.builtin.copy:
     dest: "{{ nginx_path }}/nginx.conf"
     src: "nginx/nginx.conf"
+    mode: u=rw,g=r,o=r
 
 
 - name: Deploy nginx/conf.d files
   ansible.builtin.copy:
     src: "nginx/conf.d/{{ item }}"
     dest: "{{ nginx_path }}/conf.d/{{ item }}"
+    mode: u=rw,g=r,o=r
   loop:
     - 00-acme.conf
     - 01-sillytavern.conf
@@ -26,5 +29,6 @@
   ansible.builtin.template:
     src: "nginx/templates/{{ item }}"
     dest: "{{ nginx_path }}/templates/{{ item }}"
+    mode: u=rw,g=r,o=r
   loop:
     - 00-resolver.conf.template

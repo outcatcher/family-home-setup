@@ -1,0 +1,13 @@
+- name: Save private key
+  block:
+    - name: Download private key
+      ansible.builtin.fetch:
+        src: "{{ created_user.ssh_key_file }}"
+        dest: "{{ local_ssh_private_key_file }}"
+        flat: true
+    - name: Set private key permissions
+      delegate_to: localhost
+      become: false
+      ansible.builtin.file:
+        path: "{{ local_ssh_private_key_file }}"
+        mode: u=rw,g=,o=

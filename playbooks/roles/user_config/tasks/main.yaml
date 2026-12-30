@@ -3,18 +3,19 @@
   ansible.builtin.file:
     state: directory
     path: "~/.config/containers/"
+    mode: u=rwx,g=rx,o=rx
 
 - name: Config podman storage
   ansible.builtin.copy:
     dest: "~/.config/containers/storage.conf"
     src: "storage.conf"
-    mode: 0644
+    mode: u=rw,g=r,o=r
 
 - name: Config podman repos
   ansible.builtin.copy:
     dest: "~/.config/containers/registries.conf"
     src: "registries.conf"
-    mode: 0644
+    mode: u=rw,g=r,o=r
 
 - name: Install podman compose
   ansible.builtin.command:
@@ -23,3 +24,5 @@
       - tool
       - install
       - podman-compose
+  register: user_config_install_podman
+  changed_when: "{{ 'is already installed' not in user_config_install_podman.stdout }}"

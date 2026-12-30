@@ -3,6 +3,18 @@ version: '3'
 includes: {}
 
 tasks:
+  lint:
+    desc: Lint existing playbooks
+    cmds:
+      - uv run yamllint -f colored .
+      - uv run ansible-lint
+
   prepare-user:
+    dotenv: [.env]
     cmds:
       - uv run ansible-playbook --vault-password-file .vaultpass ./playbooks/prepare.yaml
+
+  deploy-services:
+    cmds:
+      - uv run ansible-playbook --vault-password-file .vaultpass ./playbooks/deploy.yaml
+
