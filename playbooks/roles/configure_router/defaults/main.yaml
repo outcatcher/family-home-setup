@@ -1,0 +1,3 @@
+configure_router_username: "admin"
+configure_router_password: "{{ lookup('ansible.builtin.env', 'ROUTER_PASSWORD') }}"
+configure_router_hostname: "192.168.88.1"

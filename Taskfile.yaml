@@ -9,6 +9,11 @@ tasks:
       - uv run yamllint -f colored .
       - uv run ansible-lint
 
+  config-router:
+    dotenv: [.env]
+    cmds:
+      - uv run ansible-playbook ./playbooks/router_config.yaml
+   
   prepare-user:
     dotenv: [.env]
     cmds:

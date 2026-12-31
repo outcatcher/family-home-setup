@@ -1,7 +1,7 @@
 [project]
 name = "family-home-setup"
 version = "0.1.0"
-description = "Add your description here"
+description = "Playbooks for setting up my home infrastructure"
 readme = "README.md"
 authors = [
     { name = "Anton Kachurin", email = "katchuring@gmail.com" }
@@ -11,5 +11,6 @@ dependencies = [
     "ansible>=15.1.0",
     "ansible-lint>=26.11.1",
     "cryptography>=51.0.1",
+    "librouteros>=4.2.2",
 ]
 

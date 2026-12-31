@@ -1,0 +1,7 @@
+---
+
+- name: Configure router
+  hosts: localhost
+  gather_facts: false
+  roles:
+    - configure_router

@@ -1,0 +1,27 @@
+
+
+- name: "Enable 'wireless' package"
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "system package update"
+    cmd: "enable wireless"
+#- name: Reboot router
+#  community.routeros.api:
+#    hostname: "{{ configure_router_hostname }}"
+#    password: "{{ configure_router_password }}"
+#    username: "{{ configure_router_username }}"
+#    path: system
+#    cmd: reboot
+#  ignore_errors: true
+#- name: Wait for router to come back
+#  community.routeros.api:
+#    hostname: "{{ configure_router_hostname }}"
+#    password: "{{ configure_router_password }}"
+#   username: "{{ configure_router_username }}"
+#    path: "system resource"
+#  register: reboot_wait
+#  until: reboot_wait is succeeded
+#  retries: 30
+#  delay: 15

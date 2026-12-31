@@ -2,6 +2,7 @@
 infra_deployment_path: "$HOME/deployment"
 
 infra_silly_tavern:
+  enabled: true
   path: "$HOME/SillyTavern"
   port: 8000
 

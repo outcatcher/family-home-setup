@@ -21,7 +21,7 @@ services:
       retries: 3
       start_period: 2s
 
-{% if enabled_services.sillytavern  %}
+{% if infra_silly_tavern.enabled  %}
   sillytavern:
     build: ..
     container_name: sillytavern

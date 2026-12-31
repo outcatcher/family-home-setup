@@ -1,4 +1,5 @@
 ---
+
 - name: Setup server
   hosts: home
   vars:

@@ -1,0 +1,15 @@
+- name: Get example - ip address print
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "ip address"
+  register: ipaddrd_printout
+  changed_when: false
+
+- name: Dump "Get example" output
+  ansible.builtin.debug:
+    var: ipaddrd_printout
+
+- name: Configure CAPsMAN
+  ansible.builtin.include_tasks: capsman.yaml
