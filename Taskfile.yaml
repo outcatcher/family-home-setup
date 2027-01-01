@@ -1,13 +1,16 @@
 version: '3'
 
-includes: {}
+includes:
+  test:
+    taskfile: ./molecule/Taskfile.yaml
 
 tasks:
   lint:
-    desc: Lint existing playbooks
+    desc: Lint and syntax-check existing playbooks
     cmds:
       - uv run yamllint -f colored .
       - uv run ansible-lint
+      - uv run ansible-playbook --syntax-check playbooks/prepare.yaml playbooks/deploy.yaml playbooks/router_config.yaml
 
   config-router:
     dotenv: [.env]

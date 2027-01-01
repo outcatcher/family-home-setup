@@ -1,0 +1,167 @@
+---
+- name: Boot Debian 13 test VM (qemu, no multipass)
+  hosts: localhost
+  gather_facts: false
+
+  vars:
+    ephem: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}"
+    base_image: "{{ playbook_dir }}/../.images/debian-13-generic-amd64.qcow2"
+    vm_name: deploy-vm
+    ssh_port: 2223
+
+  tasks:
+    - name: Stop any leftover VM
+      ansible.builtin.command:
+        argv: [pkill, -F, "{{ ephem }}/qemu.pid"]
+      failed_when: false
+      changed_when: false
+
+    - name: Clean previous artifacts
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "{{ ephem }}/qemu.pid"
+        - "{{ ephem }}/ssh_key"
+        - "{{ ephem }}/ssh_key.pub"
+        - "{{ ephem }}/user-data"
+        - "{{ ephem }}/meta-data"
+        - "{{ ephem }}/seed.iso"
+        - "{{ ephem }}/disk.qcow2"
+
+    - name: Generate SSH keypair
+      ansible.builtin.command:
+        argv:
+          - ssh-keygen
+          - -t
+          - ed25519
+          - -N
+          - ""
+          - -C
+          - molecule-test
+          - -f
+          - "{{ ephem }}/ssh_key"
+      changed_when: true
+
+    - name: Read public key
+      ansible.builtin.slurp:
+        src: "{{ ephem }}/ssh_key.pub"
+      register: pubkey
+
+    - name: Write cloud-init user-data
+      ansible.builtin.copy:
+        dest: "{{ ephem }}/user-data"
+        content: |
+          #cloud-config
+          users:
+            - name: user
+              sudo: ALL=(ALL) NOPASSWD:ALL
+              shell: /bin/bash
+              lock_passwd: true
+              ssh_authorized_keys:
+                - {{ pubkey.content | b64decode | trim }}
+          ssh_pwauth: false
+          growpart:
+            mode: auto
+            devices: ["/"]
+          resize_rootfs: true
+
+    - name: Write cloud-init meta-data
+      ansible.builtin.copy:
+        dest: "{{ ephem }}/meta-data"
+        content: |
+          instance-id: {{ vm_name }}
+          local-hostname: {{ vm_name }}
+
+    - name: Build seed ISO
+      ansible.builtin.command:
+        argv:
+          - xorriso
+          - -as
+          - mkisofs
+          - -o
+          - seed.iso
+          - -V
+          - cidata
+          - -J
+          - -R
+          - user-data
+          - meta-data
+        chdir: "{{ ephem }}"
+      changed_when: true
+
+    - name: Create overlay disk
+      ansible.builtin.command:
+        argv:
+          - qemu-img
+          - create
+          - -f
+          - qcow2
+          - -F
+          - qcow2
+          - -b
+          - "{{ base_image }}"
+          - "{{ ephem }}/disk.qcow2"
+      changed_when: true
+
+    - name: Resize overlay to make room for containers
+      ansible.builtin.command:
+        argv:
+          - qemu-img
+          - resize
+          - "{{ ephem }}/disk.qcow2"
+          - 10G
+      changed_when: true
+
+    - name: Launch VM
+      ansible.builtin.command:
+        argv:
+          - qemu-system-x86_64
+          - -name
+          - "{{ vm_name }}"
+          - -m
+          - "2048"
+          - -smp
+          - "2"
+          - -drive
+          - "file={{ ephem }}/disk.qcow2,if=virtio,format=qcow2"
+          - -drive
+          - "file={{ ephem }}/seed.iso,format=raw,if=virtio"
+          - -netdev
+          - "user,id=net0,hostfwd=tcp:127.0.0.1:{{ ssh_port }}-:22"
+          - -device
+          - "virtio-net-pci,netdev=net0"
+          - -display
+          - none
+          - -serial
+          - none
+          - -monitor
+          - none
+          - -daemonize
+          - -pidfile
+          - "{{ ephem }}/qemu.pid"
+      changed_when: true
+
+    - name: Wait for SSH
+      ansible.builtin.command:
+        argv:
+          - ssh
+          - -p
+          - "{{ ssh_port }}"
+          - -i
+          - "{{ ephem }}/ssh_key"
+          - -o
+          - StrictHostKeyChecking=no
+          - -o
+          - UserKnownHostsFile=/dev/null
+          - -o
+          - ConnectTimeout=5
+          - -o
+          - BatchMode=yes
+          - user@127.0.0.1
+          - "true"
+      register: ssh_wait
+      until: ssh_wait.rc == 0
+      retries: 180
+      delay: 5
+      changed_when: false

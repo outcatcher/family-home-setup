@@ -14,3 +14,9 @@ dependencies = [
     "librouteros>=4.2.2",
 ]
 
+[dependency-groups]
+dev = [
+    "molecule>=26.12.0",
+    "molecule-plugins>=26.11.0",
+]
+

@@ -1,0 +1,44 @@
+---
+- name: Verify prepare
+  hosts: home
+  gather_facts: false
+
+  vars:
+    ansible_user: srv
+    ansible_ssh_private_key_file: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/srv_key"
+
+  tasks:
+    - name: Podman installed
+      ansible.builtin.command:
+        argv: [podman, --version]
+      changed_when: false
+
+    - name: uv installed
+      ansible.builtin.command:
+        argv: [uv, --version]
+      changed_when: false
+
+    - name: Linger enabled for srv
+      ansible.builtin.stat:
+        path: /var/lib/systemd/linger/srv
+      register: linger
+      failed_when: not linger.stat.exists
+
+    - name: Podman storage config present
+      ansible.builtin.stat:
+        path: /srv/.config/containers/storage.conf
+      register: storage_conf
+      failed_when: not storage_conf.stat.exists
+
+    - name: Podman registries config present
+      ansible.builtin.stat:
+        path: /srv/.config/containers/registries.conf
+      register: registries_conf
+      failed_when: not registries_conf.stat.exists
+
+    - name: Podman compose installed
+      ansible.builtin.command:
+        argv: [uv, tool, list]
+      register: uv_tools
+      changed_when: false
+      failed_when: "'podman-compose' not in uv_tools.stdout"

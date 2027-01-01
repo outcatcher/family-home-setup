@@ -1,0 +1,20 @@
+version: '3'
+
+tasks:
+  prepare:
+    desc: Converge and verify the prepare playbook against a qemu Debian VM
+    cmds:
+      - uv run molecule converge -s prepare
+      - uv run molecule verify -s prepare
+
+  deploy:
+    desc: Converge (prepare + deploy) and verify the deploy playbook
+    cmds:
+      - uv run molecule converge -s deploy
+      - uv run molecule verify -s deploy
+
+  destroy:
+    desc: Tear down the qemu test VMs
+    cmds:
+      - uv run molecule destroy -s prepare
+      - uv run molecule destroy -s deploy
