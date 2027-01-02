@@ -7,10 +7,6 @@
   register: ipaddrd_printout
   changed_when: false
 
-- name: Dump "Get example" output
-  ansible.builtin.debug:
-    var: ipaddrd_printout
-
 - name: Configure CAPs
   ansible.builtin.include_tasks: caps.yaml
 

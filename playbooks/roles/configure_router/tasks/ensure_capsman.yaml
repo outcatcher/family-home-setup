@@ -1,3 +1,29 @@
+- name: "Check if {{ configure_router_update_package_path }} directory exists"
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "file"
+  register:
+    configure_router_upgrades_dir_exists: _task.result.msg | selectattr('name', 'equalto', configure_router_update_package_path) | length > 0
+  changed_when: false
+
+- name: File list
+  ansible.builtin.debug:
+    var: configure_router_upgrades_dir_exists
+
+- name: Add upgrades directory
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "file"
+    cmd: >-
+      add
+      name={{ configure_router_update_package_path }}
+      type=directory
+  when: not(configure_router_upgrades_dir_exists)
+
 - name: Get CAPsMAN status
   community.routeros.api:
     hostname: "{{ configure_router_hostname }}"
@@ -18,7 +44,11 @@
     password: "{{ configure_router_password }}"
     username: "{{ configure_router_username }}"
     path: "caps-man manager"
-    cmd: "set enabled=yes"
+    cmd: >-
+      set
+      enabled=yes
+      upgrade-policy=suggest-same-version
+      package-path="/upgrade"
   changed_when: true
   when: not(configure_router_manager_status.enabled | bool)
 

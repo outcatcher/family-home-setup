@@ -7,4 +7,4 @@ configure_router_name:
   datapath: "{{ configure_router_name_prefix }}-dp"
   configuration: "{{ configure_router_name_prefix }}-config"
   provisioning: "{{ configure_router_name_prefix }}-prov"
-
+configure_router_update_package_path: "upgrade"
