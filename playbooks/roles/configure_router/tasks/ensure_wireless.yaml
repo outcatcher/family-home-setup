@@ -1,0 +1,37 @@
+- name: "Get 'wireless' package status"
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "system package"
+  register: 
+    configure_router_wireless_package_status: _task.result.msg | selectattr('name', 'equalto', 'wireless') | first
+  changed_when: false
+
+- name: Dump output
+  ansible.builtin.debug:
+    var: configure_router_wireless_package_status
+
+- name: "Install 'wireless' package"
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "system package"
+    cmd: "get .id={{ configure_router_wireless_package_status['.id'] }}"
+  when: configure_router_wireless_package_status['available'] | bool
+  changed_when: true
+  notify: 'Reboot router and wait'
+
+- name: "Enable 'wireless' package"
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "system package"
+    cmd: "enable .id={{ configure_router_wireless_package_status['.id'] }}"
+  when: configure_router_wireless_package_status['disabled'] | bool
+  changed_when: true
+  notify: 'Reboot router and wait'
+
+

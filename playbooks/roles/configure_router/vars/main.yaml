@@ -1,0 +1,3 @@
+configure_router_wifi_ssid: "{{ notdefined | mandatory }}"
+configure_router_wifi_passphrase: "{{ notdefined | mandatory }}"
+

@@ -2,6 +2,9 @@
 
 - name: Configure router
   hosts: localhost
-  gather_facts: false
+#  gather_facts: false
   roles:
-    - configure_router
+    - role: configure_router
+      vars:
+        configure_router_wifi_ssid: "{{ wifi_ssid | mandatory }}"
+        configure_router_wifi_passphrase: "{{ wifi_password | mandatory }}"

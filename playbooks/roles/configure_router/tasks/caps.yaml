@@ -1,0 +1,6 @@
+- name: Ensure 'wireless' package is installed and enabled
+  ansible.builtin.include_tasks: ensure_wireless.yaml
+
+- name: Ensure CAPsMAN enabled and configured
+  ansible.builtin.include_tasks: ensure_capsman.yaml
+

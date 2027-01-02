@@ -11,5 +11,6 @@
   ansible.builtin.debug:
     var: ipaddrd_printout
 
-- name: Configure CAPsMAN
-  ansible.builtin.include_tasks: capsman.yaml
+- name: Configure CAPs
+  ansible.builtin.include_tasks: caps.yaml
+
