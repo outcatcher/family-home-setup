@@ -1,0 +1,9 @@
+---
+infra_deployment_path: "$HOME/deployment"
+
+infra_silly_tavern:
+  enabled: true
+  path: "$HOME/SillyTavern"
+  port: 8000
+
+infra_nginx_path: "$HOME/nginx"

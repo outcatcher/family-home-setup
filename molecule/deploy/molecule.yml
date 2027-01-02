@@ -1,0 +1,33 @@
+---
+driver:
+  name: default
+  options:
+    managed: false
+
+platforms:
+  - name: debian13
+    groups:
+      - home
+
+provisioner:
+  name: ansible
+  playbooks:
+    prepare: ../../playbooks/prepare.yaml
+    converge: ../../playbooks/deploy.yaml
+  inventory:
+    group_vars:
+      home:
+        ansible_connection: ssh
+        ansible_host: 127.0.0.1
+        ansible_port: 2223
+        ansible_user: srv
+        ansible_ssh_private_key_file: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/ssh_key"
+        ansible_ssh_common_args: "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+        sudo_user: user
+        sudo_password: dummy
+        local_ssh_private_key_file: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/srv_key"
+        global_env:
+          PATH: "/srv/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+verifier:
+  name: ansible

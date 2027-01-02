@@ -1,0 +1,28 @@
+version: '3'
+
+includes:
+  test:
+    taskfile: ./molecule/Taskfile.yaml
+
+tasks:
+  lint:
+    desc: Lint and syntax-check existing playbooks
+    cmds:
+      - uv run yamllint -f colored .
+      - uv run ansible-lint
+      - uv run ansible-playbook --syntax-check playbooks/prepare.yaml playbooks/deploy.yaml playbooks/router_config.yaml
+
+  config-router:
+    dotenv: [.env]
+    cmds:
+      - uv run ansible-playbook ./playbooks/router_config.yaml
+   
+  prepare-user:
+    dotenv: [.env]
+    cmds:
+      - uv run ansible-playbook --vault-password-file .vaultpass ./playbooks/prepare.yaml
+
+  deploy-services:
+    cmds:
+      - uv run ansible-playbook --vault-password-file .vaultpass ./playbooks/deploy.yaml
+

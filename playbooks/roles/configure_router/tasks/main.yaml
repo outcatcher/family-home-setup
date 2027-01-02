@@ -1,0 +1,6 @@
+- name: Configure CAPs
+  ansible.builtin.include_tasks: setup_caps.yaml
+
+- name: Setup PPPoE
+  ansible.builtin.include_tasks: setup_pppoe.yaml
+  when: configure_router_pppoe_password is defined and configure_router_pppoe_username is defined

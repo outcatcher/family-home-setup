@@ -1,0 +1,27 @@
+---
+- name: Tear down Debian 13 test VM
+  hosts: localhost
+  gather_facts: false
+
+  vars:
+    ephem: "{{ lookup('env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}"
+
+  tasks:
+    - name: Stop VM
+      ansible.builtin.command:
+        argv: [pkill, -F, "{{ ephem }}/qemu.pid"]
+      failed_when: false
+      changed_when: false
+
+    - name: Remove artifacts
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "{{ ephem }}/qemu.pid"
+        - "{{ ephem }}/ssh_key"
+        - "{{ ephem }}/ssh_key.pub"
+        - "{{ ephem }}/user-data"
+        - "{{ ephem }}/meta-data"
+        - "{{ ephem }}/seed.iso"
+        - "{{ ephem }}/disk.qcow2"

@@ -1,0 +1,6 @@
+*.pyc
+.env
+.vaultpass
+*/**/secrets.yaml
+*/**/.images/*.qcow2
+.molecule/

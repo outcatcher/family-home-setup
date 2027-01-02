@@ -1,0 +1,207 @@
+- name: "Check if {{ configure_router_update_package_path }} directory exists"
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "file"
+  register:
+    configure_router_upgrades_dir_exists: _task.result.msg | selectattr('name', 'equalto', configure_router_update_package_path) | length > 0
+  changed_when: false
+
+- name: File list
+  ansible.builtin.debug:
+    var: configure_router_upgrades_dir_exists
+
+- name: Add upgrades directory
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "file"
+    cmd: >-
+      add
+      name={{ configure_router_update_package_path }}
+      type=directory
+  when: not(configure_router_upgrades_dir_exists)
+
+- name: Get CAPsMAN status
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "caps-man manager"
+  register:
+    configure_router_manager_status: _task.result.msg[0]
+  changed_when: false
+
+- name: CAPsMAN manager status
+  ansible.builtin.debug:
+    var: configure_router_manager_status
+
+- name: "Enable legacy CAPsMAN manager"
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "caps-man manager"
+    cmd: >-
+      set
+      enabled=yes
+      upgrade-policy=suggest-same-version
+      package-path="/upgrade"
+  changed_when: true
+  when: not(configure_router_manager_status.enabled | bool)
+
+- name: Configure Security
+  block:
+  - name: Find existing CAPsMAN security
+    community.routeros.api_info:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man security"
+    register:
+      capsman_security_exists: _task.result.result | selectattr('name', 'equalto', configure_router_name.security) | length > 0 
+
+  - ansible.builtin.debug:
+      var: capsman_security_exists
+
+  - name: Add new CAPsMAN security config
+    community.routeros.api:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man security"
+      cmd: >-
+        add
+        name={{ configure_router_name.security }}
+    when: not(capsman_security_exists)
+
+  - name: Modify CAPsMAN security config
+    community.routeros.api_find_and_modify:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man security"
+      find:
+        name: "{{ configure_router_name.security }}"
+      values:
+        authentication-types: wpa2-psk
+        encryption: aes-ccm
+        passphrase: "{{ configure_router_wifi_passphrase }}"
+
+- name: Configure CPAsMAN datapath
+  block:
+  - name: Find existing CAPsMAN datapath
+    community.routeros.api_info:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man datapath"
+    register:
+      capsman_datapath_exists: _task.result.result | selectattr('name', 'equalto', configure_router_name.datapath) | length > 0
+
+  - ansible.builtin.debug:
+      var: capsman_datapath_exists
+
+  - name: Add new CAPsMAN datapath config
+    community.routeros.api:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man datapath"
+      cmd: >-
+        add
+        name={{ configure_router_name.datapath }}
+    when: not(capsman_datapath_exists)
+
+  - name: Update existing CAPsMAN datapath config
+    community.routeros.api_find_and_modify:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man datapath"
+      find:
+        name: "{{ configure_router_name.datapath }}"
+      values:
+        local-forwarding: "yes"
+
+- name: Configure CPAsMAN config profile
+  block:
+  - name: Find existing CAPsMAN config profile
+    community.routeros.api_info:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man configuration"
+    register:
+      capsman_configuration_exists: _task.result.result | selectattr('name', 'equalto', configure_router_name.configuration) | length > 0
+
+
+  - ansible.builtin.debug:
+      var: capsman_configuration_exists
+
+  - name: Add new CAPsMAN config profile
+    community.routeros.api:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man configuration"
+      cmd: >-
+        add
+        name={{ configure_router_name.configuration }} 
+    when: not(capsman_configuration_exists)
+
+  - name: Update existing CAPsMAN config profile
+    community.routeros.api_find_and_modify:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man configuration"
+      find:
+        name: "{{ configure_router_name.configuration }}"
+      values:
+        mode: ap
+        ssid: "{{ configure_router_wifi_ssid }}"
+        security: "{{ configure_router_name.security }}"
+        datapath: "{{ configure_router_name.datapath }}"
+        country: russia
+        channel.band: 2ghz-b/g/n
+
+- name: Configure CPAsMAN provisioning
+  block:
+  - name: Find existing CAPsMAN provisioning rules 
+    community.routeros.api_info:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man provisioning"
+    register:
+      capsman_provisioning_exists: _task.result.result | selectattr('comment', 'equalto', configure_router_name.provisioning) | length > 0
+
+
+  - ansible.builtin.debug:
+      var: capsman_provisioning_exists
+
+  - name: Add new CAPsMAN provisioning rules
+    community.routeros.api:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man provisioning"
+      cmd: >-
+        add
+        comment={{ configure_router_name.provisioning }}
+    when: not(capsman_provisioning_exists)
+
+  - name: Update existing CAPsMAN provisioning rules
+    community.routeros.api_find_and_modify:
+      hostname: "{{ configure_router_hostname }}"
+      password: "{{ configure_router_password }}"
+      username: "{{ configure_router_username }}"
+      path: "caps-man provisioning"
+      find:
+        comment: "{{ configure_router_name.provisioning }}"
+      values:
+        action: create-dynamic-enabled
+        master-configuration: "{{ configure_router_name.configuration }}"

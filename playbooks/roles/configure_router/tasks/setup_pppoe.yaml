@@ -1,0 +1,42 @@
+- name: Check existing pppoe link
+  community.routeros.api_info:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "interface pppoe-client"
+  register:
+    pppoe_clients: _task.result.result
+  changed_when: false
+
+- name: PPPoE interface info
+  ansible.builtin.debug:
+    var: pppoe_clients
+
+
+- name: Create pppoe connection
+  community.routeros.api:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "interface pppoe-client"
+    cmd: >-
+      add
+      name={{ configure_router_name.pppoe }}
+      interface=ether1
+  when: pppoe_clients | length == 0
+
+- name: Update existing pppoe connection settings
+  community.routeros.api_find_and_modify:
+    hostname: "{{ configure_router_hostname }}"
+    password: "{{ configure_router_password }}"
+    username: "{{ configure_router_username }}"
+    path: "interface pppoe-client"
+    find:
+      name: "{{ configure_router_name.pppoe }}"
+    values:
+      user: "{{ configure_router_pppoe_username }}"
+      password: "{{ configure_router_pppoe_password }}"
+      add-default-route: yes
+      use-peer-dns: yes
+      disabled: no
+

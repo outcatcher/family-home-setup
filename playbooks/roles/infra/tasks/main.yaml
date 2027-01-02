@@ -1,0 +1,36 @@
+---
+- name: Nginx setup
+  ansible.builtin.include_tasks: nginx_config.yaml
+
+- name: Create Directory
+  ansible.builtin.file:
+    state: directory
+    path: "{{ deployment_path }}"
+    mode: u=rwx,g=rx,o=rx
+
+- name: Render docker-compose template
+  ansible.builtin.template:
+    dest: "{{ deployment_path }}/docker-compose.yml"
+    src: docker-compose.yml.j2
+    mode: u=rw,g=r,o=r
+
+- name: Restart infrastructure
+  block:
+    - name: "Stop Infra"
+      ansible.builtin.command:
+        chdir: "{{ deployment_path }}"
+        argv:
+          - podman
+          - compose
+          - down
+
+      changed_when: true
+    - name: "Start Infra"
+      ansible.builtin.command:
+        chdir: "{{ deployment_path }}"
+        argv:
+          - podman
+          - compose
+          - up
+          - -d
+      changed_when: true

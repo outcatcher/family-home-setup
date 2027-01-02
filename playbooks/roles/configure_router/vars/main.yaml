@@ -1,0 +1,5 @@
+configure_router_wifi_ssid: "{{ notdefined | mandatory }}"
+configure_router_wifi_passphrase: "{{ notdefined | mandatory }}"
+configure_router_pppoe_username: "{{ notdefined }}"
+configure_router_pppoe_password: "{{ notdefined }}"
+

@@ -1,0 +1,27 @@
+- name: Check UV version
+  ansible.builtin.command:
+    argv:
+      - uv
+      - --version
+  failed_when: false
+  changed_when: false
+  register: ensure_uv_version_result
+
+- name: Install UV
+  when: ensure_uv_version not in uv_version_result.stdout
+  block:
+    - name: "Download UV {{ ensure_uv_version }}"
+      ansible.builtin.get_url:
+        url: "https://github.com/astral-sh/uv/releases/download/{{ ensure_uv_version }}/uv-installer.sh"
+        checksum: "{{ ensure_uv_sh_checksum }}"
+        dest: "/tmp/uv-install.sh"
+        timeout: 360
+        mode: u=rw,g=r,o=r
+      register: ensure_uv_downloaded
+    - name: Run UV install script
+      ansible.builtin.command:
+        argv:
+          - /bin/bash
+          - "{{ ensure_uv_downloaded.dest }}"
+      timeout: 600
+      changed_when: true

@@ -1,0 +1,13 @@
+configure_router_username: "admin"
+configure_router_password: "{{ lookup('ansible.builtin.env', 'ROUTER_PASSWORD') }}"
+configure_router_hostname: "192.168.88.1"
+configure_router_name_prefix: "default"
+configure_router_name:
+  security: "{{ configure_router_name_prefix }}-sec"
+  datapath: "{{ configure_router_name_prefix }}-dp"
+  configuration: "{{ configure_router_name_prefix }}-config"
+  provisioning: "{{ configure_router_name_prefix }}-prov"
+  pppoe: "pppoe-out1"
+configure_router_update_package_path: "upgrade"
+configure_router_pppoe_mtu: auto
+configure_router_pppoe_interface: ether1
