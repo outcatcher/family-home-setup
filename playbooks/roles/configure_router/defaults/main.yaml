@@ -7,4 +7,7 @@ configure_router_name:
   datapath: "{{ configure_router_name_prefix }}-dp"
   configuration: "{{ configure_router_name_prefix }}-config"
   provisioning: "{{ configure_router_name_prefix }}-prov"
+  pppoe: "pppoe-out1"
 configure_router_update_package_path: "upgrade"
+configure_router_pppoe_mtu: auto
+configure_router_pppoe_interface: ether1

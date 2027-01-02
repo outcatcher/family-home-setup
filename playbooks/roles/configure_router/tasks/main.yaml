@@ -1,12 +1,6 @@
-- name: Get example - ip address print
-  community.routeros.api:
-    hostname: "{{ configure_router_hostname }}"
-    password: "{{ configure_router_password }}"
-    username: "{{ configure_router_username }}"
-    path: "ip address"
-  register: ipaddrd_printout
-  changed_when: false
-
 - name: Configure CAPs
-  ansible.builtin.include_tasks: caps.yaml
+  ansible.builtin.include_tasks: setup_caps.yaml
 
+- name: Setup PPPoE
+  ansible.builtin.include_tasks: setup_pppoe.yaml
+  when: configure_router_pppoe_password is defined and configure_router_pppoe_username is defined

@@ -8,3 +8,6 @@
       vars:
         configure_router_wifi_ssid: "{{ wifi_ssid | mandatory }}"
         configure_router_wifi_passphrase: "{{ wifi_password | mandatory }}"
+        configure_router_pppoe_username: "{{ pppoe_username }}"
+        configure_router_pppoe_password: "{{ pppoe_password }}"
+
